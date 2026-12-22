@@ -1,4 +1,5 @@
 export { hashPassword, verifyPassword } from './crypto';
+export { parseCookNoteQrValue, savePhotoPermanently } from './media';
 export {
   isCategory,
   isDifficulty,

@@ -114,6 +114,30 @@ function renderMyRecipesHeaderRight() {
   return <MyRecipesHeaderRight />;
 }
 
+function JournalHeaderRight() {
+  const { theme } = useTheme();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<JournalStackParamList>>();
+
+  return (
+    <View style={styles.headerRightRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Nouvelle entrée du carnet"
+        hitSlop={8}
+        onPress={() => navigation.navigate('JournalForm', {})}
+        style={styles.headerButton}>
+        <Ionicons name="add-circle-outline" size={26} color={theme.colors.primary} />
+      </Pressable>
+      <ProfileHeaderButton />
+    </View>
+  );
+}
+
+function renderJournalHeaderRight() {
+  return <JournalHeaderRight />;
+}
+
 function DiscoverStack() {
   const { theme } = useTheme();
 
@@ -199,7 +223,7 @@ function JournalStack() {
         component={JournalListScreen}
         options={{
           title: 'Carnet',
-          headerRight: renderProfileButton,
+          headerRight: renderJournalHeaderRight,
         }}
       />
       <JournalStackNav.Screen

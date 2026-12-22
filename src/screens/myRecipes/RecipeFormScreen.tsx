@@ -1,6 +1,5 @@
 import React, { useMemo, useState } from 'react';
 import {
-  Alert,
   Image,
   Pressable,
   ScrollView,
@@ -14,6 +13,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { AppButton, AppInput, AppText } from '@/components/atoms';
 import { FilterChip, isLocalImageUri } from '@/components/molecules';
+import { PhotoPickerModal } from '@/components/organisms';
 import { AppLayout } from '@/components/templates';
 import type { MyRecipesStackParamList } from '@/navigation/types';
 import {
@@ -127,6 +127,7 @@ export function RecipeFormScreen({ route, navigation }: Props) {
   });
 
   const [errors, setErrors] = useState<RecipeFormErrors>({});
+  const [photoModalVisible, setPhotoModalVisible] = useState(false);
 
   const handleAddIngredient = (): void => {
     setIngredientRows(prev => [
@@ -167,11 +168,8 @@ export function RecipeFormScreen({ route, navigation }: Props) {
     );
   };
 
-  const handleAddPhotoPlaceholder = (): void => {
-    Alert.alert(
-      'Photo bientôt disponible',
-      "L'ajout de photo via VisionCamera et la galerie sera connecté à l'étape suivante.",
-    );
+  const handleOpenPhotoPicker = (): void => {
+    setPhotoModalVisible(true);
   };
 
   const handleSubmit = (): void => {
@@ -243,9 +241,9 @@ export function RecipeFormScreen({ route, navigation }: Props) {
             )}
           </View>
           <AppButton
-            title="Ajouter une photo"
+            title={hasLocalImage ? 'Changer la photo' : 'Ajouter une photo'}
             variant="secondary"
-            onPress={handleAddPhotoPlaceholder}
+            onPress={handleOpenPhotoPicker}
           />
           {image.length > 0 ? (
             <AppButton
@@ -505,6 +503,12 @@ export function RecipeFormScreen({ route, navigation }: Props) {
           onPress={handleSubmit}
         />
       </View>
+
+      <PhotoPickerModal
+        visible={photoModalVisible}
+        onClose={() => setPhotoModalVisible(false)}
+        onPhotoSelected={setImage}
+      />
     </AppLayout>
   );
 }

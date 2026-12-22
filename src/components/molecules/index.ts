@@ -1,4 +1,5 @@
 export { FilterChip, type FilterChipProps } from './FilterChip';
+export { RatingStars, type RatingStarsProps } from './RatingStars';
 export {
   getCategoryIconName,
   getDifficultyBadgeVariant,

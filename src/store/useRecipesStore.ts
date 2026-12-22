@@ -30,6 +30,7 @@ interface RecipesActions {
   loadCatalog: () => Promise<void>;
   loadByCategory: (category: Category) => Promise<void>;
   loadRandomRecipe: () => Promise<void>;
+  getRecipeById: (id: string) => Promise<Recipe>;
   addCustomRecipe: (userId: string, data: RecipeFormData) => Recipe;
   updateCustomRecipe: (
     userId: string,
@@ -110,6 +111,23 @@ export const useRecipesStore = create<RecipesStore>()(
         } catch (error: unknown) {
           set({ randomStatus: 'error', error: getErrorMessage(error) });
         }
+      },
+
+      async getRecipeById(id: string): Promise<Recipe> {
+        const state = get();
+        const fromCatalog = state.catalog.find(recipe => recipe.id === id);
+        if (fromCatalog) {
+          return fromCatalog;
+        }
+
+        for (const list of Object.values(state.customRecipesByUser)) {
+          const fromCustom = list.find(recipe => recipe.id === id);
+          if (fromCustom) {
+            return fromCustom;
+          }
+        }
+
+        return recipeRepository.getById(id);
       },
 
       addCustomRecipe(userId: string, data: RecipeFormData): Recipe {
