@@ -2,7 +2,7 @@ import React from 'react';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 
 import { ProfileScreen } from '@/screens/profile/ProfileScreen';
-import { QRScannerModalScreen } from '@/screens/scanner/QRScannerModalScreen';
+import { QRScannerModal } from '@/screens/journal/QRScannerModal';
 import { useAuthStore } from '@/store';
 import { useTheme } from '@/theme';
 import { AppTabs } from './AppTabs';
@@ -38,7 +38,7 @@ export function RootNavigator() {
       />
       <RootStack.Screen
         name="QRScannerModal"
-        component={QRScannerModalScreen}
+        component={QRScannerModal}
         options={{
           presentation: 'modal',
           title: 'Scanner un QR code',

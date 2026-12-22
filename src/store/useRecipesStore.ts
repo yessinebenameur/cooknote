@@ -2,14 +2,24 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
 import { recipeRepository, setSimulateErrors } from '@/repositories';
-import type { AsyncStatus, Recipe, RecipeFormData } from '@/types';
+import type {
+  AsyncStatus,
+  Category,
+  Recipe,
+  RecipeFormData,
+} from '@/types';
 import { createMMKVJSONStorage } from './storage';
 
 const RECIPES_PERSIST_KEY = 'cooknote-recipes';
+const EMPTY_RECIPES: Recipe[] = [];
 
 interface RecipesState {
   catalog: Recipe[];
+  categoryRecipes: Partial<Record<Category, Recipe[]>>;
+  categoryStatus: AsyncStatus;
+  categoryError: string | null;
   randomRecipe: Recipe | null;
+  randomStatus: AsyncStatus;
   customRecipesByUser: Record<string, Recipe[]>;
   status: AsyncStatus;
   error: string | null;
@@ -18,7 +28,9 @@ interface RecipesState {
 
 interface RecipesActions {
   loadCatalog: () => Promise<void>;
+  loadByCategory: (category: Category) => Promise<void>;
   loadRandomRecipe: () => Promise<void>;
+  getRecipeById: (id: string) => Promise<Recipe>;
   addCustomRecipe: (userId: string, data: RecipeFormData) => Recipe;
   updateCustomRecipe: (
     userId: string,
@@ -51,7 +63,11 @@ export const useRecipesStore = create<RecipesStore>()(
   persist(
     (set, get) => ({
       catalog: [],
+      categoryRecipes: {},
+      categoryStatus: 'idle',
+      categoryError: null,
       randomRecipe: null,
+      randomStatus: 'idle',
       customRecipesByUser: {},
       status: 'idle',
       error: null,
@@ -67,14 +83,51 @@ export const useRecipesStore = create<RecipesStore>()(
         }
       },
 
+      async loadByCategory(category: Category): Promise<void> {
+        set({ categoryStatus: 'loading', categoryError: null });
+        try {
+          const recipes = await recipeRepository.getByCategory(category);
+          set(state => ({
+            categoryRecipes: {
+              ...state.categoryRecipes,
+              [category]: recipes,
+            },
+            categoryStatus: 'success',
+            categoryError: null,
+          }));
+        } catch (error: unknown) {
+          set({
+            categoryStatus: 'error',
+            categoryError: getErrorMessage(error),
+          });
+        }
+      },
+
       async loadRandomRecipe(): Promise<void> {
-        set({ status: 'loading', error: null });
+        set({ randomStatus: 'loading', error: null });
         try {
           const randomRecipe = await recipeRepository.getRandom();
-          set({ randomRecipe, status: 'success', error: null });
+          set({ randomRecipe, randomStatus: 'success', error: null });
         } catch (error: unknown) {
-          set({ status: 'error', error: getErrorMessage(error) });
+          set({ randomStatus: 'error', error: getErrorMessage(error) });
         }
+      },
+
+      async getRecipeById(id: string): Promise<Recipe> {
+        const state = get();
+        const fromCatalog = state.catalog.find(recipe => recipe.id === id);
+        if (fromCatalog) {
+          return fromCatalog;
+        }
+
+        for (const list of Object.values(state.customRecipesByUser)) {
+          const fromCustom = list.find(recipe => recipe.id === id);
+          if (fromCustom) {
+            return fromCustom;
+          }
+        }
+
+        return recipeRepository.getById(id);
       },
 
       addCustomRecipe(userId: string, data: RecipeFormData): Recipe {
@@ -162,3 +215,12 @@ export const useRecipesStore = create<RecipesStore>()(
     },
   ),
 );
+
+export function useUserCustomRecipes(userId: string | null): Recipe[] {
+  return useRecipesStore(state => {
+    if (!userId) {
+      return EMPTY_RECIPES;
+    }
+    return state.customRecipesByUser[userId] ?? EMPTY_RECIPES;
+  });
+}
