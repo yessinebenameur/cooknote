@@ -81,3 +81,12 @@ export interface RecipeFilterParams {
   difficulty?: Difficulty;
   maxDurationMin?: number;
 }
+
+export type AsyncStatus = 'idle' | 'loading' | 'success' | 'error';
+
+export type RecipeFormData = Omit<Recipe, 'id' | 'isCustom'>;
+
+export interface ShoppingStats {
+  checkedCount: number;
+  totalCount: number;
+}

@@ -1,11 +1,15 @@
 import {
-  formatQuantity,
   isCategory,
   isDifficulty,
   isRating,
   isRecipe,
+} from '@/utils/guards';
+import {
+  formatQuantity,
   scaleIngredients,
   scaleQuantity,
+} from '@/utils/scaleQuantity';
+import {
   validateConfirmPassword,
   validateDuration,
   validateEmail,
@@ -13,7 +17,7 @@ import {
   validatePassword,
   validateRecipeTitle,
   validateServings,
-} from '@/utils';
+} from '@/utils/validators';
 
 describe('guards', () => {
   it('validates categories, difficulties, and ratings', () => {

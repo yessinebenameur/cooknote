@@ -1,3 +1,4 @@
+export { hashPassword, verifyPassword } from './crypto';
 export {
   isCategory,
   isDifficulty,

@@ -1,6 +1,6 @@
 import rawRecipes from '../../assets/data/recipes.json';
 import type { Category, Recipe, RecipeFilterParams } from '@/types';
-import { isRecipeArray } from '@/utils';
+import { isRecipeArray } from '@/utils/guards';
 
 const MIN_DELAY_MS = 300;
 const MAX_DELAY_MS = 800;

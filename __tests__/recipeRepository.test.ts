@@ -6,7 +6,7 @@ import {
   SimulatedError,
 } from '@/repositories';
 import { CATEGORIES } from '@/types';
-import { isRecipe } from '@/utils';
+import { isRecipe } from '@/utils/guards';
 
 describe('recipeRepository', () => {
   beforeEach(() => {
