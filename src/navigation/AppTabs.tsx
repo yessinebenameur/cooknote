@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useNavigation } from '@react-navigation/native';
 import {
@@ -10,12 +10,12 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 
 import { CategoryRecipesScreen } from '@/screens/discover/CategoryRecipesScreen';
 import { DiscoverHomeScreen } from '@/screens/discover/DiscoverHomeScreen';
+import { RecipeDetailScreen } from '@/screens/discover/RecipeDetailScreen';
 import { JournalDetailScreen } from '@/screens/journal/JournalDetailScreen';
 import { JournalFormScreen } from '@/screens/journal/JournalFormScreen';
 import { JournalListScreen } from '@/screens/journal/JournalListScreen';
-import { MyRecipesListScreen } from '@/screens/recipes/MyRecipesListScreen';
-import { RecipeDetailScreen } from '@/screens/recipes/RecipeDetailScreen';
-import { RecipeFormScreen } from '@/screens/recipes/RecipeFormScreen';
+import { MyRecipesListScreen } from '@/screens/myRecipes/MyRecipesListScreen';
+import { RecipeFormScreen } from '@/screens/myRecipes/RecipeFormScreen';
 import { ShoppingListScreen } from '@/screens/shopping/ShoppingListScreen';
 import { useTheme } from '@/theme';
 import { CATEGORY_LABELS } from '@/types';
@@ -90,6 +90,30 @@ function renderProfileButton() {
   return <ProfileHeaderButton />;
 }
 
+function MyRecipesHeaderRight() {
+  const { theme } = useTheme();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<MyRecipesStackParamList>>();
+
+  return (
+    <View style={styles.headerRightRow}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Créer une recette"
+        hitSlop={8}
+        onPress={() => navigation.navigate('RecipeForm', {})}
+        style={styles.headerButton}>
+        <Ionicons name="add-circle-outline" size={26} color={theme.colors.primary} />
+      </Pressable>
+      <ProfileHeaderButton />
+    </View>
+  );
+}
+
+function renderMyRecipesHeaderRight() {
+  return <MyRecipesHeaderRight />;
+}
+
 function DiscoverStack() {
   const { theme } = useTheme();
 
@@ -139,7 +163,7 @@ function MyRecipesStack() {
         component={MyRecipesListScreen}
         options={{
           title: 'Mes recettes',
-          headerRight: renderProfileButton,
+          headerRight: renderMyRecipesHeaderRight,
         }}
       />
       <MyRecipesStackNav.Screen
@@ -240,6 +264,11 @@ export function AppTabs() {
 }
 
 const styles = StyleSheet.create({
+  headerRightRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   headerButton: {
     paddingHorizontal: 4,
     paddingVertical: 2,
