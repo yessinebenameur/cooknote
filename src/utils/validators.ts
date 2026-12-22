@@ -1,8 +1,18 @@
+import type { RecipeFormData } from '@/types';
+
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MIN_SERVINGS = 1;
 export const MAX_SERVINGS = 8;
+
+export interface RecipeFormErrors {
+  title?: string;
+  durationMin?: string;
+  servings?: string;
+  ingredients?: string;
+  steps?: string;
+}
 
 export function validateName(name: string): string | null {
   const trimmed = name.trim();
@@ -76,4 +86,49 @@ export function validateServings(servings: number): string | null {
     return `Le nombre de personnes doit être compris entre ${MIN_SERVINGS} et ${MAX_SERVINGS}.`;
   }
   return null;
+}
+
+export function validateRecipeForm(data: RecipeFormData): RecipeFormErrors {
+  const errors: RecipeFormErrors = {};
+
+  const titleError = validateRecipeTitle(data.title);
+  if (titleError) {
+    errors.title = titleError;
+  }
+
+  const durationError = validateDuration(data.durationMin);
+  if (durationError) {
+    errors.durationMin = durationError;
+  }
+
+  const servingsError = validateServings(data.servings);
+  if (servingsError) {
+    errors.servings = servingsError;
+  }
+
+  if (data.ingredients.length === 0) {
+    errors.ingredients = 'Ajoutez au moins un ingrédient.';
+  } else {
+    const hasInvalidIngredient = data.ingredients.some(
+      ingredient =>
+        ingredient.name.trim().length === 0 ||
+        !Number.isFinite(ingredient.quantity) ||
+        ingredient.quantity <= 0,
+    );
+    if (hasInvalidIngredient) {
+      errors.ingredients =
+        'Chaque ingrédient doit avoir un nom et une quantité supérieure à 0.';
+    }
+  }
+
+  const validSteps = data.steps.filter(step => step.trim().length > 0);
+  if (data.steps.length === 0 || validSteps.length !== data.steps.length) {
+    errors.steps = 'Ajoutez au moins une étape non vide.';
+  }
+
+  return errors;
+}
+
+export function hasRecipeFormErrors(errors: RecipeFormErrors): boolean {
+  return Object.keys(errors).length > 0;
 }
